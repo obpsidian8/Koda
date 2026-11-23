@@ -18,6 +18,9 @@ import com.ivor.ivormusic.ui.theme.currentWindowLayout
 /** App-wide video list layout (cards, compact or grid), provided once at the root. */
 val LocalVideoListLayout = staticCompositionLocalOf { ThemePreferences.VIDEO_LAYOUT_CARDS }
 
+/** Home video list layout (cards, compact or grid), provided once at the root. */
+val LocalHomeVideoListLayout = staticCompositionLocalOf { ThemePreferences.VIDEO_LAYOUT_CARDS }
+
 /**
  * How many video cards fit across.
  *
@@ -34,12 +37,12 @@ val LocalVideoListLayout = staticCompositionLocalOf { ThemePreferences.VIDEO_LAY
  * many sit side by side. Below 600dp nothing changes.
  */
 @Composable
-fun rememberVideoGridColumns(): Int {
+fun rememberVideoGridColumns(layout: String = LocalVideoListLayout.current): Int {
     val window = currentWindowLayout()
     val wide = window.usesNavigationRail
     // The rail takes its width off the page before the cards are laid out.
     val available = if (wide) window.width - 80.dp else window.width
-    return when (LocalVideoListLayout.current) {
+    return when (layout) {
         // Grid on a phone has always been two across, and the user chose it
         // for that, so two is the floor. Past that a column is added per
         // ~320dp, the width below which a 16:9 card's two-line title starts

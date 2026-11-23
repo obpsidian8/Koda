@@ -182,8 +182,8 @@ fun VideoHomeContent(
     val subscribedChannels by viewModel.subscribedChannels.collectAsState()
     val showOfflineDownloads = isOffline && downloadedVideos.isNotEmpty()
     val isShortsLoading by viewModel.isShortsLoading.collectAsState()
-    val listLayout = LocalVideoListLayout.current
-    val videoGridColumns = com.ivor.ivormusic.ui.video.rememberVideoGridColumns()
+    val listLayout = LocalHomeVideoListLayout.current
+    val videoGridColumns = com.ivor.ivormusic.ui.video.rememberVideoGridColumns(listLayout)
     val shortsFeedFailed by viewModel.shortsFeedFailed.collectAsState()
 
     // Notifications sheet state
@@ -468,6 +468,7 @@ fun VideoHomeContent(
                                 VideoCard(
                                     video = downloaded.asOfflineVideoItem(),
                                     onClick = { onDownloadedVideoClick(downloaded) },
+                                    layout = listLayout,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -497,6 +498,7 @@ fun VideoHomeContent(
                                 onClick = { openVideo(video) },
                                 onLongClick = { onVideoLongPress(video) },
                                 onOpenChannel = onOpenChannel,
+                                layout = listLayout,
                                 modifier = cell
                             )
                         }
@@ -535,6 +537,7 @@ fun VideoHomeContent(
                             onClick = { openVideo(video) },
                             onLongClick = { onVideoLongPress(video) },
                             onOpenChannel = onOpenChannel,
+                            layout = listLayout,
                             modifier = cell
                         )
                     }
@@ -564,6 +567,7 @@ fun VideoHomeContent(
                             onClick = { openVideo(video) },
                             onLongClick = { onVideoLongPress(video) },
                             onOpenChannel = onOpenChannel,
+                            layout = listLayout,
                             modifier = cell
                         )
                     }
@@ -1005,10 +1009,12 @@ fun VideoCard(
     onLongClick: (() -> Unit)? = null,
     /** Opens the creator when the avatar is tapped, without invoking [onClick]. */
     onOpenChannel: ((String) -> Unit)? = null,
-    /** Null follows the app-wide [LocalVideoListLayout]. */
+    /** Layout override. Null defaults to [LocalVideoListLayout]. */
+    layout: String? = null,
+    /** Legacy parameter. Null follows [layout] or [LocalVideoListLayout]. */
     compact: Boolean? = null
 ) {
-    val layout = when (compact) {
+    val effectiveLayout = layout ?: when (compact) {
         true -> com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_COMPACT
         false -> com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_CARDS
         null -> LocalVideoListLayout.current
@@ -1040,9 +1046,9 @@ fun VideoCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 1.dp
     ) {
-        if (layout == com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_COMPACT) {
+        if (effectiveLayout == com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_COMPACT) {
             CompactVideoCardContent(video, openChannel, onLongClick)
-        } else if (layout == com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_GRID) {
+        } else if (effectiveLayout == com.ivor.ivormusic.data.ThemePreferences.VIDEO_LAYOUT_GRID) {
             Column {
                 Box(
                     modifier = Modifier

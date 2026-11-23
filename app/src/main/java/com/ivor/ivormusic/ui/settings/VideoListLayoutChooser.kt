@@ -31,24 +31,61 @@ import com.ivor.ivormusic.data.ThemePreferences
 internal fun VideoListLayoutChooser() {
     val context = LocalContext.current
     val prefs = remember { ThemePreferences(context) }
-    val selected by prefs.videoListLayout.collectAsState()
-    val layouts = listOf(
-        ThemePreferences.VIDEO_LAYOUT_CARDS to R.string.sp_video_layout_cards,
-        ThemePreferences.VIDEO_LAYOUT_COMPACT to R.string.sp_video_layout_compact,
-        ThemePreferences.VIDEO_LAYOUT_GRID to R.string.sp_video_layout_grid,
-    )
-    SettingsPreviewChoice(
-        icon = Icons.Rounded.ViewAgenda,
-        title = stringResource(R.string.sp_video_layout),
-        subtitle = stringResource(R.string.sp_video_layout_sub),
-        labels = layouts.map { stringResource(it.second) },
-        selectedIndex = layouts.indexOfFirst { it.first == selected },
-        onSelect = { prefs.setVideoListLayout(layouts[it].first) },
-        aspect = 0.86f
-    ) { LayoutPreview(layouts[it].first) }
+    val homeSelected by prefs.homeVideoListLayout.collectAsState()
+    val otherSelected by prefs.videoListLayout.collectAsState()
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SingleLayoutChooserSection(
+            title = stringResource(R.string.sp_home_video_layout),
+            subtitle = stringResource(R.string.sp_home_video_layout_sub),
+            selected = homeSelected,
+            onSelect = { prefs.setHomeVideoListLayout(it) }
+        )
+
+        SettingsDivider()
+
+        SingleLayoutChooserSection(
+            title = stringResource(R.string.sp_video_layout),
+            subtitle = stringResource(R.string.sp_video_layout_sub),
+            selected = otherSelected,
+            onSelect = { prefs.setVideoListLayout(it) }
+        )
+    }
 }
 
-/** A video list in outline, for its card in the chooser. */
+@Composable
+private fun SingleLayoutChooserSection(
+    title: String,
+    subtitle: String,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            listOf(
+                ThemePreferences.VIDEO_LAYOUT_CARDS to R.string.sp_video_layout_cards,
+                ThemePreferences.VIDEO_LAYOUT_COMPACT to R.string.sp_video_layout_compact,
+                ThemePreferences.VIDEO_LAYOUT_GRID to R.string.sp_video_layout_grid,
+            ).forEach { (id, label) ->
+                LayoutTile(id, stringResource(label), id == selected) { onSelect(id) }
+            }
+        }
+    }
+}
+
 @Composable
 private fun LayoutPreview(id: String) {
     val block = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)

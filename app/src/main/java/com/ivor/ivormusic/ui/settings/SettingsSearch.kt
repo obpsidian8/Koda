@@ -797,9 +797,15 @@ internal fun buildSettingsSearchIndex(
         listOf("recent", "history", "suggestions", "search bar", "past queries", "hide")
     ) { onOpenPage(SettingsPage.DISCOVERY) }
     entry(
-        "video_list_layout", stringResource(R.string.sp_video_layout), stringResource(R.string.cz_video_feed), Icons.Rounded.ViewList,
+        "home_video_list_layout", stringResource(R.string.sp_home_video_layout), stringResource(R.string.settings_content_and_feeds),
+        Icons.Rounded.ViewList,
         listOf("compact", "grid", "cards", "video", "home", "small", "thumbnail", "list", "layout", "density")
-    ) { onOpenPage(SettingsPage.VIDEO_FEED) }
+    ) { onOpenPage(SettingsPage.CONTENT) }
+    entry(
+        "video_list_layout", stringResource(R.string.sp_video_layout), stringResource(R.string.settings_content_and_feeds),
+        Icons.Rounded.ViewList,
+        listOf("compact", "grid", "cards", "video", "subscriptions", "search", "history", "small", "thumbnail", "list", "layout", "density")
+    ) { onOpenPage(SettingsPage.CONTENT) }
     entry(
         "show_related_videos", stringResource(R.string.sp_show_related_videos), stringResource(R.string.cz_video_player), Icons.Rounded.Recommend,
         listOf("related", "suggested", "up next", "recommendations", "distraction", "hide")
