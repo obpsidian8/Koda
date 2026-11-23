@@ -95,6 +95,7 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     val inlinePreviews: StateFlow<Boolean> = themePreferences.inlinePreviews
     val compactVideoHome: StateFlow<Boolean> = themePreferences.compactVideoHome
     val videoListLayout: StateFlow<String> = themePreferences.videoListLayout
+    val homeVideoListLayout: StateFlow<String> = themePreferences.homeVideoListLayout
     val playlistSwipeEnabled: StateFlow<Boolean> = themePreferences.playlistSwipeEnabled
     val playlistSwipeStartAction: StateFlow<String> = themePreferences.playlistSwipeStartAction
     val playlistSwipeEndAction: StateFlow<String> = themePreferences.playlistSwipeEndAction
@@ -363,6 +364,7 @@ class ThemeViewModel(application: Application) : AndroidViewModel(application) {
     fun setInlinePreviews(enabled: Boolean) = themePreferences.setInlinePreviews(enabled)
     fun setCompactVideoHome(enabled: Boolean) = themePreferences.setCompactVideoHome(enabled)
     fun setVideoListLayout(layout: String) = themePreferences.setVideoListLayout(layout)
+    fun setHomeVideoListLayout(layout: String) = themePreferences.setHomeVideoListLayout(layout)
     fun setPlaylistSwipeEnabled(enabled: Boolean) = themePreferences.setPlaylistSwipeEnabled(enabled)
     fun setPlaylistSwipeStartAction(action: String) = themePreferences.setPlaylistSwipeStartAction(action)
     fun setPlaylistSwipeEndAction(action: String) = themePreferences.setPlaylistSwipeEndAction(action)
