@@ -301,6 +301,14 @@ internal fun parseChannelTabPage(
     findObjectsByKey(scope, "shortsLockupViewModel", shortLockups)
     val postRenderers = mutableListOf<JSONObject>()
     findObjectsByKey(scope, "backstagePostRenderer", postRenderers)
+    val gridPlaylistRenderers = mutableListOf<JSONObject>()
+    findObjectsByKey(scope, "gridPlaylistRenderer", gridPlaylistRenderers)
+    val playlistRenderers = mutableListOf<JSONObject>()
+    findObjectsByKey(scope, "playlistRenderer", playlistRenderers)
+    val compactPlaylistRenderers = mutableListOf<JSONObject>()
+    findObjectsByKey(scope, "compactPlaylistRenderer", compactPlaylistRenderers)
+    val playlistLockups = mutableListOf<JSONObject>()
+    findObjectsByKey(scope, "playlistLockupViewModel", playlistLockups)
 
     val videos = (
         lockups.mapNotNull { parseLockupViewModel(it) } +
@@ -314,7 +322,13 @@ internal fun parseChannelTabPage(
         .distinctBy { it.videoId }
         .filterNot { it.videoId in shelvedShortIds }
 
-    val playlists = lockups.mapNotNull { parsePlaylistLockup(it) }
+    val playlists = (
+        lockups.mapNotNull { parsePlaylistLockup(it) } +
+            gridPlaylistRenderers.mapNotNull { parseGridPlaylistRenderer(it) } +
+            playlistRenderers.mapNotNull { parsePlaylistRenderer(it) } +
+            compactPlaylistRenderers.mapNotNull { parsePlaylistRenderer(it) } +
+            playlistLockups.mapNotNull { parsePlaylistLockup(it) }
+        )
         .distinctBy { it.playlistId }
         .filterNot { it.playlistId in shelvedPlaylistIds }
 
@@ -435,6 +449,14 @@ private fun parseChannelShelves(
             findObjectsByKey(shelf, "backstagePostRenderer", postItems)
             val channelItems = mutableListOf<JSONObject>()
             findObjectsByKey(shelf, "gridChannelRenderer", channelItems)
+            val gridPlaylistItems = mutableListOf<JSONObject>()
+            findObjectsByKey(shelf, "gridPlaylistRenderer", gridPlaylistItems)
+            val playlistItems = mutableListOf<JSONObject>()
+            findObjectsByKey(shelf, "playlistRenderer", playlistItems)
+            val compactPlaylistItems = mutableListOf<JSONObject>()
+            findObjectsByKey(shelf, "compactPlaylistRenderer", compactPlaylistItems)
+            val playlistLockupItems = mutableListOf<JSONObject>()
+            findObjectsByKey(shelf, "playlistLockupViewModel", playlistLockupItems)
 
             val built = ChannelShelf(
                 title = title,
@@ -443,8 +465,13 @@ private fun parseChannelShelves(
                     .distinctBy { it.videoId },
                 shorts = shortItems.mapNotNull { parseShortsLockup(it) }
                     .distinctBy { it.videoId },
-                playlists = items.mapNotNull { parsePlaylistLockup(it) }
-                    .distinctBy { it.playlistId },
+                playlists = (
+                    items.mapNotNull { parsePlaylistLockup(it) } +
+                        gridPlaylistItems.mapNotNull { parseGridPlaylistRenderer(it) } +
+                        playlistItems.mapNotNull { parsePlaylistRenderer(it) } +
+                        compactPlaylistItems.mapNotNull { parsePlaylistRenderer(it) } +
+                        playlistLockupItems.mapNotNull { parsePlaylistLockup(it) }
+                    ).distinctBy { it.playlistId },
                 posts = postItems.mapNotNull { parseBackstagePost(it) }
                     .distinctBy { it.postId },
                 channels = channelItems.mapNotNull { parseGridChannel(it) }

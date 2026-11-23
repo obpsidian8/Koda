@@ -348,4 +348,75 @@ class ParserFixturesTest {
         assertEquals(listOf("notification-8"), last.items.map { it.id })
         assertEquals(null, last.continuation)
     }
+
+    @Test
+    fun gridPlaylistRendererParsesLegacyPlaylists() {
+        val json = JSONObject("""
+            {
+                "gridPlaylistRenderer": {
+                    "playlistId": "PL1234567890abcdef",
+                    "title": { "runs": [ { "text": "Car Reviews & Tests" } ] },
+                    "thumbnail": { "thumbnails": [ { "url": "https://i.ytimg.com/vi/123/hqdefault.jpg", "width": 336 } ] },
+                    "videoCountText": { "runs": [ { "text": "42 videos" } ] }
+                }
+            }
+        """.trimIndent()).getJSONObject("gridPlaylistRenderer")
+
+        val playlist = parseGridPlaylistRenderer(json)
+        assertNotNull(playlist)
+        assertEquals("PL1234567890abcdef", playlist!!.playlistId)
+        assertEquals("Car Reviews & Tests", playlist.title)
+        assertEquals("https://i.ytimg.com/vi/123/hqdefault.jpg", playlist.thumbnailUrl)
+        assertEquals("42 videos", playlist.videoCountText)
+    }
+
+    @Test
+    fun playlistRendererParsesCompactPlaylists() {
+        val json = JSONObject("""
+            {
+                "playlistRenderer": {
+                    "playlistId": "PL9876543210fedcba",
+                    "title": { "simpleText": "Truck Reviews" },
+                    "thumbnail": { "thumbnails": [ { "url": "https://i.ytimg.com/vi/456/hqdefault.jpg" } ] },
+                    "videoCount": "15"
+                }
+            }
+        """.trimIndent()).getJSONObject("playlistRenderer")
+
+        val playlist = parsePlaylistRenderer(json)
+        assertNotNull(playlist)
+        assertEquals("PL9876543210fedcba", playlist!!.playlistId)
+        assertEquals("Truck Reviews", playlist.title)
+        assertEquals("15", playlist.videoCountText)
+    }
+
+    @Test
+    fun playlistLockupParsesWithNavigationFallback() {
+        val json = JSONObject("""
+            {
+                "lockupViewModel": {
+                    "contentId": "VLPLabcdef12345",
+                    "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST",
+                    "metadata": {
+                        "lockupMetadataViewModel": {
+                            "title": { "content": "Track Days" }
+                        }
+                    },
+                    "contentImage": {
+                        "thumbnailViewModel": {
+                            "image": {
+                                "sources": [ { "url": "https://i.ytimg.com/vi/789/hqdefault.jpg", "width": 640 } ]
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent()).getJSONObject("lockupViewModel")
+
+        val playlist = parsePlaylistLockup(json)
+        assertNotNull(playlist)
+        assertEquals("PLabcdef12345", playlist!!.playlistId)
+        assertEquals("Track Days", playlist.title)
+        assertEquals("https://i.ytimg.com/vi/789/hqdefault.jpg", playlist.thumbnailUrl)
+    }
 }

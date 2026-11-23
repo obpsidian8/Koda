@@ -276,8 +276,8 @@ fun VideoThumbnail(
             LinearProgressIndicator(
                 progress = { watched.coerceIn(0f, 1f) },
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color =  Color(0xFFFF0000), // Override progressbar color with Youtube Red
+                trackColor = Color.Black.copy(alpha = 0.4f),  // ⬛ Translucent black background track
                 gapSize = 0.dp,
                 drawStopIndicator = {},
             )

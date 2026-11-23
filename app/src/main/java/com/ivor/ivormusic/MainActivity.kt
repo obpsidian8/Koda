@@ -334,6 +334,7 @@ class MainActivity : ComponentActivity() {
                     com.ivor.ivormusic.ui.components.NowPlayingState()
                 }
                 val videoListLayout by themeViewModel.videoListLayout.collectAsState()
+                val homeVideoListLayout by themeViewModel.homeVideoListLayout.collectAsState()
                 // Every link Koda draws goes through LocalUriHandler, so this
                 // is the one place a YouTube URL is kept in the app rather than
                 // handed to the browser or the YouTube app. Anything the link
@@ -362,6 +363,7 @@ class MainActivity : ComponentActivity() {
                 val drawBesideCutout by themeViewModel.drawBesideCutout.collectAsState()
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.ivor.ivormusic.ui.video.LocalVideoListLayout provides videoListLayout,
+                    com.ivor.ivormusic.ui.video.LocalHomeVideoListLayout provides homeVideoListLayout,
                     androidx.compose.ui.platform.LocalUriHandler provides inAppUriHandler,
                     com.ivor.ivormusic.ui.theme.LocalDrawBesideCutout provides drawBesideCutout,
                     com.ivor.ivormusic.ui.components.LocalNowPlaying provides nowPlayingState
