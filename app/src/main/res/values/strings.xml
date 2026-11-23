@@ -213,6 +213,8 @@
     <string name="song_options_speed_value">%1$d%%</string>
     <string name="song_options_speed_normal">Normal speed</string>
     <string name="cd_speed_reset">Reset to normal speed</string>
+    <string name="cd_speed_decrease">Decrease playback speed</string>
+    <string name="cd_speed_increase">Increase playback speed</string>
 
     <!-- Now-playing overflow sheet: tile labels, pills and the volume control.
          Tile labels are one word on purpose - a tile is a quarter of the sheet

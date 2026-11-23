@@ -35,8 +35,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.Comment
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.Remove
 import com.ivor.ivormusic.service.FrameInterpolationStatus
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.MusicNote
@@ -2388,6 +2390,26 @@ private fun SpeedDeck(
 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = {
+                    val next = stepDownVideoSpeed(sliderSpeed)
+                    if (next != sliderSpeed) {
+                        haptics.performHapticFeedback(
+                            if (next == 1f) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick
+                        )
+                        dragging = false
+                        sliderSpeed = next
+                        onSpeedSelected(next)
+                    }
+                },
+                enabled = sliderSpeed > VIDEO_MIN_SPEED
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Remove,
+                    contentDescription = stringResource(R.string.cd_speed_decrease),
+                    tint = if (sliderSpeed > VIDEO_MIN_SPEED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                )
+            }
             Slider(
                 value = videoSpeedToSlider(sliderSpeed),
                 onValueChange = { position ->
@@ -2409,22 +2431,25 @@ private fun SpeedDeck(
                     .weight(1f)
                     .padding(horizontal = 4.dp)
             )
-            // Only where it leads somewhere: at 1x there is nothing to reset.
-            AnimatedVisibility(visible = sliderSpeed != 1f) {
-                IconButton(
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            IconButton(
+                onClick = {
+                    val next = stepUpVideoSpeed(sliderSpeed)
+                    if (next != sliderSpeed) {
+                        haptics.performHapticFeedback(
+                            if (next == 1f) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick
+                        )
                         dragging = false
-                        sliderSpeed = 1f
-                        onSpeedSelected(1f)
+                        sliderSpeed = next
+                        onSpeedSelected(next)
                     }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = stringResource(R.string.cd_speed_reset),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                },
+                enabled = sliderSpeed < com.ivor.ivormusic.data.ThemePreferences.MAX_PLAYBACK_SPEED
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(R.string.cd_speed_increase),
+                    tint = if (sliderSpeed < com.ivor.ivormusic.data.ThemePreferences.MAX_PLAYBACK_SPEED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                )
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
@@ -2568,6 +2593,16 @@ private fun snapVideoSpeed(raw: Float): Float {
     val bounded = raw.coerceIn(VIDEO_MIN_SPEED, com.ivor.ivormusic.data.ThemePreferences.MAX_PLAYBACK_SPEED)
     if (kotlin.math.abs(bounded - 1f) < 0.03f) return 1f
     return if (bounded <= 2f) (bounded * 20f).roundToInt() / 20f else (bounded * 4f).roundToInt() / 4f
+}
+
+private fun stepDownVideoSpeed(current: Float): Float {
+    val delta = if (current <= 2.01f) 0.05f else 0.25f
+    return snapVideoSpeed(current - delta)
+}
+
+private fun stepUpVideoSpeed(current: Float): Float {
+    val delta = if (current < 2.0f) 0.05f else 0.25f
+    return snapVideoSpeed(current + delta)
 }
 
 /** The Smooth motion read-out for the playback settings panel, or null when the setting is off. */
