@@ -70,26 +70,58 @@ private fun parsePlaylistVideoRenderer(renderer: JSONObject): VideoItem? {
 }
 
 /**
- * Playlist lockup (LOCKUP_CONTENT_TYPE_PLAYLIST / PODCAST): contentId is
+ * Playlist lockup (LOCKUP_CONTENT_TYPE_PLAYLIST / PODCAST / ALBUM / etc.): contentId is
  * the playlist id, title lives in lockupMetadataViewModel, the video count
  * is a thumbnailBadgeViewModel text ("28 videos") and the first metadata
  * row carries privacy/type parts ("Private", "Playlist").
  */
 internal fun parsePlaylistLockup(lockup: JSONObject): VideoPlaylist? {
     val contentType = lockup.optString("contentType")
-    if (contentType != "LOCKUP_CONTENT_TYPE_PLAYLIST" &&
-        contentType != "LOCKUP_CONTENT_TYPE_PODCAST"
-    ) return null
-    val playlistId = lockup.optString("contentId").takeIf { it.isNotBlank() } ?: return null
+    val isPlaylistType = contentType == "LOCKUP_CONTENT_TYPE_PLAYLIST" ||
+        contentType == "LOCKUP_CONTENT_TYPE_PODCAST" ||
+        contentType == "LOCKUP_CONTENT_TYPE_ALBUM" ||
+        contentType == "LOCKUP_CONTENT_TYPE_SHOW" ||
+        contentType == "LOCKUP_CONTENT_TYPE_MIX"
+
+    val rawContentId = lockup.optString("contentId").takeIf { it.isNotBlank() }
+    val nav = lockup.optJSONObject("rendererContext")?.optJSONObject("commandContext")?.optJSONObject("onTap")
+        ?: lockup.optJSONObject("navigationEndpoint")
+        ?: lockup.optJSONObject("onTap")
+    val watchPlaylistId = nav?.optJSONObject("watchEndpoint")?.optString("playlistId")
+        ?.takeIf { it.isNotBlank() }
+    val browsePlaylistId = nav?.optJSONObject("browseEndpoint")?.optString("browseId")
+        ?.takeIf { it.isNotBlank() }
+
+    val playlistId = (rawContentId ?: watchPlaylistId ?: browsePlaylistId)
+        ?.removePrefix("VL")
+        ?.takeIf { it.isNotBlank() }
+        ?: return null
+
+    if (!isPlaylistType) {
+        val looksLikePlaylist = playlistId.startsWith("PL") ||
+            playlistId.startsWith("OL") ||
+            playlistId.startsWith("RD") ||
+            playlistId.startsWith("FL") ||
+            playlistId.startsWith("LL") ||
+            playlistId.startsWith("UU") ||
+            watchPlaylistId != null
+        if (!looksLikePlaylist) return null
+    }
+
     val metadata = lockup.optJSONObject("metadata")?.optJSONObject("lockupMetadataViewModel")
-    val title = metadata?.optJSONObject("title")?.optString("content")
-        ?.takeIf { it.isNotBlank() } ?: return null
+    val title = (
+        metadata?.optJSONObject("title")?.optString("content")
+            ?: metadata?.optJSONObject("title")?.let { getRunText(it) }
+            ?: getRunText(lockup.optJSONObject("title"))
+        )?.takeIf { it.isNotBlank() } ?: return null
 
     val contentImage = lockup.optJSONObject("contentImage")
     val thumbnailViewModel = contentImage?.optJSONObject("collectionThumbnailViewModel")
         ?.optJSONObject("primaryThumbnail")?.optJSONObject("thumbnailViewModel")
         ?: contentImage?.optJSONObject("thumbnailViewModel")
+        ?: lockup.optJSONObject("thumbnailViewModel")
     val sources = thumbnailViewModel?.optJSONObject("image")?.optJSONArray("sources")
+        ?: lockup.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
     var thumbnailUrl: String? = null
     var maxWidth = -1
     if (sources != null) {
@@ -105,11 +137,13 @@ internal fun parsePlaylistLockup(lockup: JSONObject): VideoPlaylist? {
 
     val badges = mutableListOf<JSONObject>()
     findObjectsByKey(lockup, "thumbnailBadgeViewModel", badges)
+    findObjectsByKey(lockup, "badgeViewModel", badges)
     val videoCountText = badges.firstNotNullOfOrNull { badge ->
         badge.optString("text").takeIf { it.isNotBlank() }
-    }
+            ?: getRunText(badge.optJSONObject("label"))?.takeIf { it.isNotBlank() }
+    } ?: getRunText(lockup.optJSONObject("videoCountText"))
 
-    val firstRowParts = metadata.optJSONObject("metadata")
+    val firstRowParts = metadata?.optJSONObject("metadata")
         ?.optJSONObject("contentMetadataViewModel")
         ?.optJSONArray("metadataRows")?.optJSONObject(0)
         ?.optJSONArray("metadataParts")
@@ -119,7 +153,81 @@ internal fun parsePlaylistLockup(lockup: JSONObject): VideoPlaylist? {
             .filter { it.isNotBlank() }
             .joinToString(" • ")
             .takeIf { it.isNotBlank() }
+    } ?: getRunText(lockup.optJSONObject("shortBylineText"))
+
+    return VideoPlaylist(
+        playlistId = playlistId,
+        title = title,
+        thumbnailUrl = thumbnailUrl?.takeIf { it.isNotBlank() },
+        videoCountText = videoCountText,
+        subtitle = subtitle
+    )
+}
+
+/**
+ * Grid playlist renderer (gridPlaylistRenderer) from legacy/alternative browse pages.
+ */
+internal fun parseGridPlaylistRenderer(renderer: JSONObject): VideoPlaylist? {
+    val playlistId = renderer.optString("playlistId").takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")?.optString("playlistId")?.takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")?.removePrefix("VL")?.takeIf { it.isNotBlank() }
+        ?: return null
+
+    val title = getRunText(renderer.optJSONObject("title"))
+        ?.takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("title")?.optString("simpleText")?.takeIf { it.isNotBlank() }
+        ?: return null
+
+    val thumbs = renderer.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+        ?: renderer.optJSONArray("sidebarThumbnails")
+    var thumbnailUrl: String? = null
+    if (thumbs != null && thumbs.length() > 0) {
+        thumbnailUrl = thumbs.optJSONObject(thumbs.length() - 1)?.optString("url")
     }
+
+    val videoCountText = getRunText(renderer.optJSONObject("videoCountText"))
+        ?: renderer.optJSONObject("videoCountShortText")?.let { getRunText(it) }
+        ?: renderer.optString("videoCount").takeIf { it.isNotBlank() }
+
+    val subtitle = getRunText(renderer.optJSONObject("shortBylineText"))
+        ?: getRunText(renderer.optJSONObject("publishedTimeText"))
+
+    return VideoPlaylist(
+        playlistId = playlistId,
+        title = title,
+        thumbnailUrl = thumbnailUrl?.takeIf { it.isNotBlank() },
+        videoCountText = videoCountText,
+        subtitle = subtitle
+    )
+}
+
+/**
+ * List playlist renderer (playlistRenderer / compactPlaylistRenderer).
+ */
+internal fun parsePlaylistRenderer(renderer: JSONObject): VideoPlaylist? {
+    val playlistId = renderer.optString("playlistId").takeIf { it.isNotBlank() }
+        ?: renderer.optString("contentId").takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("navigationEndpoint")?.optJSONObject("watchEndpoint")?.optString("playlistId")?.takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")?.removePrefix("VL")?.takeIf { it.isNotBlank() }
+        ?: return null
+
+    val title = getRunText(renderer.optJSONObject("title"))
+        ?.takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("title")?.optString("simpleText")?.takeIf { it.isNotBlank() }
+        ?: renderer.optJSONObject("title")?.optString("content")?.takeIf { it.isNotBlank() }
+        ?: return null
+
+    val thumbs = renderer.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+        ?: renderer.optJSONArray("thumbnails")
+    var thumbnailUrl: String? = null
+    if (thumbs != null && thumbs.length() > 0) {
+        thumbnailUrl = thumbs.optJSONObject(thumbs.length() - 1)?.optString("url")
+    }
+
+    val videoCountText = getRunText(renderer.optJSONObject("videoCountText"))
+        ?: renderer.optString("videoCount").takeIf { it.isNotBlank() }
+
+    val subtitle = getRunText(renderer.optJSONObject("shortBylineText"))
 
     return VideoPlaylist(
         playlistId = playlistId,

@@ -44,15 +44,43 @@ import com.ivor.ivormusic.data.ThemePreferences
 internal fun VideoListLayoutChooser() {
     val context = LocalContext.current
     val prefs = remember { ThemePreferences(context) }
-    val selected by prefs.videoListLayout.collectAsState()
+    val homeSelected by prefs.homeVideoListLayout.collectAsState()
+    val otherSelected by prefs.videoListLayout.collectAsState()
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SingleLayoutChooserSection(
+            title = stringResource(R.string.sp_home_video_layout),
+            subtitle = stringResource(R.string.sp_home_video_layout_sub),
+            selected = homeSelected,
+            onSelect = { prefs.setHomeVideoListLayout(it) }
+        )
+
+        SettingsDivider()
+
+        SingleLayoutChooserSection(
+            title = stringResource(R.string.sp_video_layout),
+            subtitle = stringResource(R.string.sp_video_layout_sub),
+            selected = otherSelected,
+            onSelect = { prefs.setVideoListLayout(it) }
+        )
+    }
+}
+
+@Composable
+private fun SingleLayoutChooserSection(
+    title: String,
+    subtitle: String,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
     Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Text(
-            text = stringResource(R.string.sp_video_layout),
+            text = title,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = stringResource(R.string.sp_video_layout_sub),
+            text = subtitle,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -65,7 +93,7 @@ internal fun VideoListLayoutChooser() {
                 ThemePreferences.VIDEO_LAYOUT_COMPACT to R.string.sp_video_layout_compact,
                 ThemePreferences.VIDEO_LAYOUT_GRID to R.string.sp_video_layout_grid,
             ).forEach { (id, label) ->
-                LayoutTile(id, stringResource(label), id == selected) { prefs.setVideoListLayout(id) }
+                LayoutTile(id, stringResource(label), id == selected) { onSelect(id) }
             }
         }
     }

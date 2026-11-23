@@ -200,7 +200,7 @@ internal fun LazyGridScope.channelTabContent(
     }
 
     // Home: the channel's own arrangement of shelves, in its order.
-    page.shelves.forEachIndexed { index, shelf ->
+    page.shelves.filterNot { it.isEmpty }.forEachIndexed { index, shelf ->
         item(key = "shelf_${index}_${shelf.title}", span = { GridItemSpan(maxLineSpan) }) {
             ChannelShelfRow(
                 shelf = shelf,

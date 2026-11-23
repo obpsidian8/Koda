@@ -452,6 +452,9 @@ class ThemePreferences(context: Context) {
     private val _videoListLayout = MutableStateFlow(getVideoListLayoutPreference())
     val videoListLayout: StateFlow<String> = _videoListLayout.asStateFlow()
 
+    private val _homeVideoListLayout = MutableStateFlow(getHomeVideoListLayoutPreference())
+    val homeVideoListLayout: StateFlow<String> = _homeVideoListLayout.asStateFlow()
+
     private val _compactVideoHome = MutableStateFlow(getCompactVideoHomePreference())
     val compactVideoHome: StateFlow<Boolean> = _compactVideoHome.asStateFlow()
 
@@ -615,6 +618,7 @@ class ThemePreferences(context: Context) {
             KEY_INLINE_PREVIEWS -> _inlinePreviews.value = getInlinePreviewsPreference()
             KEY_COMPACT_VIDEO_HOME -> _compactVideoHome.value = getCompactVideoHomePreference()
             KEY_VIDEO_LIST_LAYOUT -> _videoListLayout.value = getVideoListLayoutPreference()
+            KEY_HOME_VIDEO_LIST_LAYOUT -> _homeVideoListLayout.value = getHomeVideoListLayoutPreference()
             KEY_PLAYLIST_SWIPE_ENABLED -> _playlistSwipeEnabled.value = getPlaylistSwipeEnabledPreference()
             KEY_PLAYLIST_SWIPE_START_ACTION -> _playlistSwipeStartAction.value = getPlaylistSwipeStartActionPreference()
             KEY_PLAYLIST_SWIPE_END_ACTION -> _playlistSwipeEndAction.value = getPlaylistSwipeEndActionPreference()
@@ -909,6 +913,7 @@ class ThemePreferences(context: Context) {
         private const val KEY_FAST_SUBSCRIPTION_FEED = "fast_subscription_feed"
         private const val KEY_SUBS_REFRESH_MINUTES = "subscription_refresh_minutes"
         private const val KEY_VIDEO_LIST_LAYOUT = "video_list_layout"
+        private const val KEY_HOME_VIDEO_LIST_LAYOUT = "home_video_list_layout"
         const val VIDEO_LAYOUT_CARDS = "cards"
         const val VIDEO_LAYOUT_COMPACT = "compact"
         const val VIDEO_LAYOUT_GRID = "grid"
@@ -3143,6 +3148,15 @@ class ThemePreferences(context: Context) {
     fun setVideoListLayout(layout: String) {
         prefs.edit().putString(KEY_VIDEO_LIST_LAYOUT, layout).apply()
         _videoListLayout.value = layout
+    }
+
+    private fun getHomeVideoListLayoutPreference(): String =
+        prefs.getString(KEY_HOME_VIDEO_LIST_LAYOUT, null)
+            ?: getVideoListLayoutPreference()
+
+    fun setHomeVideoListLayout(layout: String) {
+        prefs.edit().putString(KEY_HOME_VIDEO_LIST_LAYOUT, layout).apply()
+        _homeVideoListLayout.value = layout
     }
 
     private fun getCompactVideoHomePreference(): Boolean =

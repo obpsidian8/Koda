@@ -682,8 +682,10 @@
     <string name="filter_explore">Explore</string>
     <string name="filter_charts">Charts</string>
     <string name="filter_new_releases">New</string>
-    <string name="sp_video_layout">Video lists</string>
-    <string name="sp_video_layout_sub">How Home, subscriptions, search and history show videos</string>
+    <string name="sp_home_video_layout">Home video list</string>
+    <string name="sp_home_video_layout_sub">How the Home feed shows videos</string>
+    <string name="sp_video_layout">Other video lists</string>
+    <string name="sp_video_layout_sub">How subscriptions, search and history show videos</string>
     <string name="sp_video_layout_cards">Cards</string>
     <string name="sp_video_layout_compact">Compact</string>
     <string name="sp_video_layout_grid">Grid</string>
