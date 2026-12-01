@@ -252,7 +252,8 @@ class VideoHistoryRepository(context: Context) {
             } else null
 
             when {
-                localMs != null && serverMs != null -> minOf(localMs, serverMs)
+                //log the values for localMs and serverMs values.
+                localMs != null && serverMs != null -> maxOf(localMs, serverMs)
                 localMs != null -> localMs
                 serverMs != null -> serverMs
                 else -> null
