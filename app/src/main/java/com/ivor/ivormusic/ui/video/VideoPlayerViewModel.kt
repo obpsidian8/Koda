@@ -2674,8 +2674,9 @@ class VideoPlayerViewModel(application: android.app.Application) : AndroidViewMo
             !video.videoId.startsWith("external:")
         ) {
             videoHistoryRepository.resumePosition(
-                video.videoId,
-                video.duration.coerceAtLeast(0L) * 1_000L,
+                videoId = video.videoId,
+                durationMs = video.duration.coerceAtLeast(0L) * 1_000L,
+                serverProgress = video.watchedProgress,
             )
         } else {
             null

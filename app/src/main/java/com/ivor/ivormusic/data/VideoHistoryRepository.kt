@@ -229,16 +229,34 @@ class VideoHistoryRepository(context: Context) {
     }
 
     /** Last meaningful position for this profile, suppressed in incognito mode. */
-    fun resumePosition(videoId: String, durationMs: Long): Long? {
+    fun resumePosition(
+        videoId: String,
+        durationMs: Long,
+        serverProgress: Float? = null,
+    ): Long? {
         if (videoId.isBlank() || IncognitoMode.isEnabled(appContext)) return null
         return synchronized(LOCK) {
-            val stored = loadResumePositions()
-                .firstOrNull { it.videoId == videoId }
-                ?: return@synchronized null
-            retainedVideoResumePosition(
-                positionMs = stored.positionMs,
-                durationMs = durationMs.takeIf { it > 0L } ?: stored.durationMs,
-            )
+            val stored = loadResumePositions().firstOrNull { it.videoId == videoId }
+            val localMs = stored?.let {
+                retainedVideoResumePosition(
+                    positionMs = it.positionMs,
+                    durationMs = durationMs.takeIf { d -> d > 0L } ?: it.durationMs,
+                )
+            }
+            val serverMs = if (serverProgress != null && serverProgress > 0f && durationMs > 0L) {
+                val rawServerMs = (serverProgress * durationMs).toLong()
+                retainedVideoResumePosition(
+                    positionMs = rawServerMs,
+                    durationMs = durationMs,
+                )
+            } else null
+
+            when {
+                localMs != null && serverMs != null -> minOf(localMs, serverMs)
+                localMs != null -> localMs
+                serverMs != null -> serverMs
+                else -> null
+            }
         }
     }
 
