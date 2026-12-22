@@ -1,0 +1,50 @@
+name: Sync Upstream Beta
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/Ivorisnoob/Koda.git
+          git fetch upstream beta
+
+      - name: Sync beta
+        run: |
+          git fetch origin beta
+          git checkout -B beta origin/beta
+          git merge --ff-only upstream/beta
+          git push origin beta
+
+      - name: Rebase custom_coda
+        run: |
+          git fetch origin custom_coda
+          git checkout -B custom_coda origin/custom_coda
+          git rebase beta
+
+      - name: Push custom_coda
+        run: |
+          git push --force-with-lease origin custom_coda
