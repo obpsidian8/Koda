@@ -35,9 +35,9 @@ jobs:
       - name: Sync beta
         run: |
           git fetch origin beta
-          git checkout -B beta origin/beta
-          git merge --ff-only upstream/beta
-          git push origin beta
+          git checkout -B beta upstream/beta
+          git checkout -B beta upstream/beta
+          
 
       - name: Rebase custom_coda
         run: |
